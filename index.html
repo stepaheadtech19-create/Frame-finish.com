@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frame &amp; Finish — Fine Carpentry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Sora:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --charcoal:#17140f;
+    --charcoal-2:#1f1b14;
+    --cream:#f6f1e7;
+    --cream-dim:#e9e1d1;
+    --brass:#c9a15a;
+    --brass-light:#e8c77e;
+    --walnut:#8a5a30;
+    --line:#3a3327;
+    --muted:#9c9384;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--charcoal);
+    color:var(--cream);
+    font-family:'Sora', sans-serif;
+    font-weight:300;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    line-height:1.05;
+  }
+  .mono{
+    font-family:'JetBrains Mono', monospace;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+  }
+  a{color:inherit; text-decoration:none;}
+  img{max-width:100%; display:block;}
+  :focus-visible{outline:2px solid var(--brass-light); outline-offset:3px;}
+
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+
+  /* ---------- JOINT DIVIDER (signature motif) ---------- */
+  .joint-divider{width:100%; height:18px; display:block; opacity:0.55;}
+  .joint-divider path{stroke:var(--line); stroke-width:1.5; fill:none;}
+  .joint-divider.light path{stroke:var(--cream-dim);}
+
+  /* ---------- NAV ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 32px;
+    background:rgba(23,20,15,0.72);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(255,255,255,0.06);
+    transition:background .3s;
+  }
+  .brand{display:flex; align-items:center; gap:12px;}
+  .brand img{height:38px; width:auto; filter:invert(1) brightness(1.6);}
+  .brand-text{display:flex; flex-direction:column; line-height:1.15;}
+  .brand-text strong{font-family:'Space Grotesk'; font-size:15px; font-weight:600; letter-spacing:0.02em;}
+  .brand-text span{font-family:'JetBrains Mono'; font-size:9px; letter-spacing:0.18em; color:var(--brass); text-transform:uppercase;}
+  nav ul{list-style:none; display:flex; gap:36px;}
+  nav a{font-size:13px; letter-spacing:0.04em; color:var(--cream-dim); transition:color .2s; position:relative;}
+  nav a:hover{color:var(--brass-light);}
+  .nav-cta{
+    font-family:'JetBrains Mono'; font-size:12px; letter-spacing:0.06em;
+    border:1px solid var(--brass); color:var(--brass-light);
+    padding:9px 18px; border-radius:2px; transition:all .25s;
+    text-transform:uppercase;
+  }
+  .nav-cta:hover{background:var(--brass); color:var(--charcoal);}
+  .nav-call{
+    font-family:'JetBrains Mono'; font-size:12px; letter-spacing:0.04em;
+    color:var(--cream-dim); display:flex; align-items:center; gap:8px; transition:color .2s;
+  }
+  .nav-call svg{width:14px; height:14px; stroke:var(--brass-light); fill:none; stroke-width:2;}
+  .nav-call:hover{color:var(--brass-light);}
+  .nav-links{display:flex; align-items:center; gap:28px;}
+  @media(max-width:860px){ nav ul{display:none;} .nav-call span{display:none;} }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height:100vh; display:flex; flex-direction:column; justify-content:center;
+    position:relative; padding:140px 32px 80px;
+    background:
+      radial-gradient(ellipse at 80% 15%, rgba(201,161,90,0.10), transparent 55%),
+      radial-gradient(ellipse at 10% 90%, rgba(138,90,48,0.12), transparent 50%),
+      var(--charcoal);
+  }
+  .hero-grain{
+    position:absolute; inset:0; pointer-events:none; opacity:0.5;
+    background-image: repeating-linear-gradient(115deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 7px);
+  }
+  .hero-inner{max-width:1180px; margin:0 auto; width:100%; position:relative; z-index:2;}
+  .hero-eyebrow{
+    display:flex; align-items:center; gap:10px;
+    font-size:11px; color:var(--brass); margin-bottom:28px;
+    opacity:0; animation:fadeUp .8s ease forwards .15s;
+  }
+  .hero-eyebrow .dot{width:6px; height:6px; background:var(--brass-light); border-radius:50%; box-shadow:0 0 12px var(--brass-light);}
+  .hero h1{
+    font-size:clamp(42px, 7.2vw, 92px);
+    max-width:920px;
+    color:var(--cream);
+    opacity:0; animation:fadeUp .9s ease forwards .3s;
+  }
+  .hero h1 em{font-style:normal; color:var(--brass-light);}
+  .hero p.lead{
+    max-width:520px; margin-top:26px; font-size:17px; line-height:1.65; color:var(--muted);
+    opacity:0; animation:fadeUp .9s ease forwards .5s;
+  }
+  .hero-ctas{display:flex; gap:16px; margin-top:44px; flex-wrap:wrap;
+    opacity:0; animation:fadeUp .9s ease forwards .68s;
+  }
+  .btn-primary{
+    font-family:'JetBrains Mono'; font-size:13px; letter-spacing:0.05em; text-transform:uppercase;
+    background:var(--brass-light); color:var(--charcoal); padding:16px 30px; border-radius:2px;
+    border:1px solid var(--brass-light); transition:transform .25s, box-shadow .25s;
+    display:inline-flex; align-items:center; gap:10px;
+  }
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 10px 30px rgba(232,199,126,0.25);}
+  .btn-secondary{
+    font-family:'JetBrains Mono'; font-size:13px; letter-spacing:0.05em; text-transform:uppercase;
+    color:var(--cream); padding:16px 30px; border-radius:2px; border:1px solid var(--line);
+    transition:border-color .25s, color .25s;
+  }
+  .btn-secondary:hover{border-color:var(--brass); color:var(--brass-light);}
+
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(18px);} to{opacity:1; transform:translateY(0);} }
+
+  /* animated FF mark trace */
+  .mark-trace{position:absolute; top:130px; right:6%; width:150px; opacity:0.9;}
+  .mark-trace path{
+    fill:none; stroke:var(--brass-light); stroke-width:2.2;
+    stroke-dasharray:900; stroke-dashoffset:900;
+    animation:draw 2.6s ease forwards 0.4s;
+  }
+  @keyframes draw{ to{stroke-dashoffset:0;} }
+  @media(max-width:900px){ .mark-trace{display:none;} }
+
+  /* ---------- TRUST STRIP ---------- */
+  .trust{
+    display:flex; justify-content:center; gap:0; flex-wrap:wrap;
+    padding:26px 32px; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    background:var(--charcoal-2);
+  }
+  .trust-item{
+    font-family:'JetBrains Mono'; font-size:12px; color:var(--cream-dim);
+    padding:6px 34px; text-align:center; position:relative;
+  }
+  .trust-item strong{color:var(--brass-light); font-size:14px; display:block; margin-bottom:2px;}
+  .trust-item:not(:last-child)::after{
+    content:''; position:absolute; right:0; top:15%; height:70%; width:1px; background:var(--line);
+  }
+  @media(max-width:700px){ .trust-item::after{display:none;} .trust-item{padding:10px 20px;} }
+
+  /* ---------- SECTION HEADS ---------- */
+  .section{padding:120px 32px;}
+  .section-head{max-width:640px; margin-bottom:64px;}
+  .section-tag{font-family:'JetBrains Mono'; font-size:11px; color:var(--brass); margin-bottom:16px; display:block;}
+  .section-head h2{font-size:clamp(30px,4vw,46px); color:var(--cream);}
+  .section-head p{color:var(--muted); margin-top:16px; font-size:16px; line-height:1.6;}
+
+  .reveal{opacity:0; transform:translateY(28px); transition:opacity .8s ease, transform .8s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  /* ---------- SERVICES ---------- */
+  .services-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+    background:var(--line); border:1px solid var(--line);
+  }
+  @media(max-width:960px){ .services-grid{grid-template-columns:repeat(2,1fr);} }
+  @media(max-width:560px){ .services-grid{grid-template-columns:1fr;} }
+  .service-card{
+    background:var(--charcoal); padding:38px 28px; position:relative; overflow:hidden;
+    transition:background .35s;
+    min-height:210px; display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .service-card::before{
+    content:''; position:absolute; inset:0; opacity:0;
+    background: repeating-linear-gradient(125deg, rgba(201,161,90,0.09) 0px, rgba(201,161,90,0.09) 2px, transparent 2px, transparent 14px);
+    transition:opacity .35s;
+  }
+  .service-card:hover{background:var(--charcoal-2);}
+  .service-card:hover::before{opacity:1;}
+  .service-tag{font-family:'JetBrains Mono'; font-size:10px; color:var(--brass); position:relative; z-index:1;}
+  .service-card h3{font-size:19px; margin-top:20px; color:var(--cream); position:relative; z-index:1; font-weight:500;}
+  .service-card p{font-size:13.5px; color:var(--muted); margin-top:10px; line-height:1.55; position:relative; z-index:1;}
+  .service-icon{width:26px; height:26px; position:relative; z-index:1;}
+  .service-icon svg{width:100%; height:100%; stroke:var(--brass-light); fill:none; stroke-width:1.6;}
+
+  /* ---------- REVIEWS ---------- */
+  .reviews-section{
+    position:relative; background:var(--charcoal-2);
+    padding:120px 32px; overflow:hidden;
+  }
+  .reviews-center{max-width:640px; margin:0 auto; text-align:center; position:relative; z-index:3;}
+  .stars{color:var(--brass-light); font-size:20px; letter-spacing:3px; margin-bottom:18px;}
+  .reviews-center h2{font-size:clamp(28px,4vw,42px); color:var(--cream);}
+  .reviews-center p{color:var(--muted); margin-top:16px; font-size:16px;}
+  .review-field{
+    position:relative; height:640px; margin-top:20px;
+  }
+  .bubble{
+    position:absolute; width:240px; background:var(--charcoal);
+    border:1px solid var(--line); border-radius:6px; padding:20px;
+    box-shadow:0 20px 40px rgba(0,0,0,0.35);
+    animation:float 7s ease-in-out infinite;
+  }
+  .bubble .stars-sm{color:var(--brass-light); font-size:12px; letter-spacing:2px; margin-bottom:8px;}
+  .bubble p{font-size:13px; line-height:1.55; color:var(--cream-dim); font-family:'Sora';}
+  .bubble .who{margin-top:12px; font-family:'JetBrains Mono'; font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em;}
+  @keyframes float{
+    0%,100%{transform:translateY(0px) rotate(var(--rot,0deg));}
+    50%{transform:translateY(-16px) rotate(var(--rot,0deg));}
+  }
+  .b1{top:0%; left:3%; --rot:-3deg; animation-delay:0s;}
+  .b2{top:6%; right:2%; --rot:2deg; animation-delay:1.2s;}
+  .b3{top:32%; left:26%; --rot:-1.5deg; animation-delay:2.1s;}
+  .b4{top:38%; right:24%; --rot:2.5deg; animation-delay:0.6s;}
+  .b5{top:64%; left:6%; --rot:2deg; animation-delay:1.7s;}
+  .b6{top:60%; right:4%; --rot:-2deg; animation-delay:2.6s;}
+  @media(max-width:900px){
+    .review-field{height:auto; display:flex; flex-direction:column; gap:16px; margin-top:50px;}
+    .bubble{position:static; width:100%; animation:none; transform:none !important;}
+  }
+
+  /* ---------- QUOTE / CONTACT ---------- */
+  .quote-section{padding:120px 32px;}
+  .quote-grid{
+    max-width:1180px; margin:0 auto;
+    display:grid; grid-template-columns:1fr 1fr; gap:72px; align-items:start;
+  }
+  @media(max-width:900px){ .quote-grid{grid-template-columns:1fr; gap:48px;} }
+  .quote-copy h2{font-size:clamp(30px,4.2vw,48px); color:var(--cream);}
+  .quote-copy p{margin-top:18px; color:var(--muted); font-size:16px; line-height:1.7; max-width:440px;}
+  .quote-list{margin-top:36px; display:flex; flex-direction:column; gap:16px;}
+  .quote-list-item{display:flex; gap:14px; align-items:flex-start;}
+  .quote-list-item .num{font-family:'JetBrains Mono'; color:var(--brass); font-size:12px; padding-top:2px;}
+  .quote-list-item div strong{display:block; font-family:'Space Grotesk'; font-size:15px; color:var(--cream); font-weight:500;}
+  .quote-list-item div span{font-size:13.5px; color:var(--muted);}
+
+  .quote-form{
+    background:var(--charcoal-2); border:1px solid var(--line); border-radius:8px; padding:40px;
+  }
+  .quote-form .form-tag{font-family:'JetBrains Mono'; font-size:11px; color:var(--brass); margin-bottom:24px; display:block;}
+  .field{margin-bottom:20px;}
+  .field label{
+    font-family:'JetBrains Mono'; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--muted); display:block; margin-bottom:8px;
+  }
+  .field input, .field select, .field textarea{
+    width:100%; background:var(--charcoal); border:1px solid var(--line); border-radius:3px;
+    padding:13px 14px; color:var(--cream); font-family:'Sora'; font-size:14px;
+    transition:border-color .2s;
+  }
+  .field input::placeholder, .field textarea::placeholder{color:#5c5648;}
+  .field input:focus, .field select:focus, .field textarea:focus{border-color:var(--brass); outline:none;}
+  .field textarea{resize:vertical; min-height:90px;}
+  .row-2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media(max-width:480px){ .row-2{grid-template-columns:1fr;} }
+  .submit-btn{
+    width:100%; font-family:'JetBrains Mono'; font-size:13px; letter-spacing:0.06em; text-transform:uppercase;
+    background:var(--brass-light); color:var(--charcoal); padding:16px; border:none; border-radius:3px;
+    cursor:pointer; transition:transform .2s, box-shadow .2s; margin-top:6px;
+  }
+  .submit-btn:hover{transform:translateY(-2px); box-shadow:0 10px 26px rgba(232,199,126,0.25);}
+  .form-note{font-size:11.5px; color:var(--muted); margin-top:14px; text-align:center; font-family:'JetBrains Mono'; letter-spacing:0.03em;}
+
+  /* ---------- FOOTER ---------- */
+  footer{padding:60px 32px 40px; background:var(--charcoal);}
+  .footer-inner{
+    max-width:1180px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:24px;
+  }
+  .footer-brand{display:flex; align-items:center; gap:12px;}
+  .footer-brand img{height:30px; filter:invert(1) brightness(1.6); opacity:0.85;}
+  .footer-brand span{font-family:'JetBrains Mono'; font-size:11px; color:var(--muted);}
+  .footer-links{display:flex; gap:28px; font-size:13px; color:var(--muted);}
+  .footer-links a:hover{color:var(--brass-light);}
+  .footer-copy{width:100%; text-align:center; margin-top:36px; font-family:'JetBrains Mono'; font-size:10.5px; color:#5c5648; letter-spacing:0.04em;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img src="logo.png" alt="Frame and Finish logo">
+    <div class="brand-text">
+      <strong>FRAME &amp; FINISH</strong>
+      <span>Fine Carpentry</span>
+    </div>
+  </div>
+  <div class="nav-links">
+    <nav>
+      <ul>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#reviews">Reviews</a></li>
+        <li><a href="#quote">Contact</a></li>
+      </ul>
+    </nav>
+    <a class="nav-call" href="tel:+12045587807" aria-label="Call Frame and Finish at 204-558-7807">
+      <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+      <span>204-558-7807</span>
+    </a>
+    <a class="nav-cta" href="#quote">Free Quote</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-grain"></div>
+  <svg class="mark-trace" viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+    <path d="M60 40 L100 15 L140 40 L140 90 L120 100 L120 60 L100 48 L100 90 L80 100 L80 55 L60 65 Z"/>
+    <path d="M120 100 L165 75 L165 125 L145 137 L145 100 L125 112 L125 150 L100 165 L100 130"/>
+  </svg>
+  <div class="hero-inner">
+    <div class="hero-eyebrow mono"><span class="dot"></span> Winnipeg &amp; surrounding area — licensed &amp; insured</div>
+    <h1>Every joint tells a story.<br>We make sure yours is <em>well built.</em></h1>
+    <p class="lead">Frame &amp; Finish is a fine carpentry shop specializing in custom builds, renovations, and repairs — precise craftsmanship, honest timelines, and a free quote back in your inbox within the hour.</p>
+    <div class="hero-ctas">
+      <a class="btn-primary" href="#quote">Get your free quote →</a>
+      <a class="btn-secondary btn-call" href="tel:+12045587807">
+        <svg viewBox="0 0 24 24" width="15" height="15" style="stroke:currentColor;fill:none;stroke-width:2;vertical-align:-2px;margin-right:8px;"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>Call 204-558-7807
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="trust">
+  <div class="trust-item"><strong>500+</strong>PROJECTS COMPLETED</div>
+  <div class="trust-item"><strong>5.0 ★</strong>AVERAGE RATING</div>
+  <div class="trust-item"><strong>&lt; 60 MIN</strong>QUOTE TURNAROUND</div>
+  <div class="trust-item"><strong>12 YRS</strong>IN THE TRADE</div>
+</div>
+
+<svg class="joint-divider" viewBox="0 0 1200 18" preserveAspectRatio="none"><path d="M0 9 L40 9 L50 0 L60 18 L70 9 L1200 9"/></svg>
+
+<section class="section reveal" id="services">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-tag">01 — Services</span>
+      <h2>Built for the whole house</h2>
+      <p>From framing to final finish, we handle it in-house — one crew, one standard of work, start to finish.</p>
+    </div>
+    <div class="services-grid">
+
+      <div class="service-card">
+        <div>
+          <div class="service-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
+          <span class="service-tag">Interior</span>
+          <h3>Drywall Installation</h3>
+          <p>Hang, tape, and finish — clean seams and true corners, ready for paint.</p>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div>
+          <div class="service-icon"><svg viewBox="0 0 24 24"><path d="M4 20V8l8-5 8 5v12"/><path d="M9 20v-8h6v8"/></svg></div>
+          <span class="service-tag">Assembly</span>
+          <h3>Furniture Assembly</h3>
+          <p>Flat-pack, imported, or oversized pieces — assembled level, square, and secure.</p>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div>
+          <div class="service-icon"><svg viewBox="0 0 24 24"><path d="M12 2l9 4.5v11L12 22l-9-4.5v-11L12 2z"/><path d="M12 2v20M3 6.5l9 4.5 9-4.5"/></svg></div>
+          <span class="service-tag">Build</span>
+          <h3>Custom Furniture Builds</h3>
+          <p>Designed and built to your space, your wood, your dimensions — one-off pieces made to last generations.</p>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div>
+          <div class="service-icon"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.1-3.1a4 4 0 01-5.4 5.4L4.5 22.4l-2-2L13.4 9.5a4 4 0 015.4-5.4l-3.1 3.1z"/></svg></div>
+          <span class="service-tag">Repair</span>
+          <h3>Furniture Repair</h3>
+          <p>Loose joints, splits, water damage, wobble — restored to solid, everyday use.</p>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div>
+          <div class="service-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l4-3 4 3v11M13 21v-7h6v7M13 7l2-2 2 2"/></svg></div>
+          <span class="service-tag">Renovation</span>
+          <h3>Kitchen Renovations</h3>
+          <p>Cabinetry, counters, and layout changes handled by one carpentry crew, not three subcontractors.</p>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div>
+          <div class="service-icon"><svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="10" rx="1"/><path d="M3 10l4-6h10l4 6M8 20v-4M16 20v-4"/></svg></div>
+          <span class="service-tag">Renovation</span>
+          <h3>Bedroom Renovations</h3>
+          <p>Built-in closets, feature walls, trim, and finish carpentry for a room that fits how you live.</p>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div>
+          <div class="service-icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 14h16M9 4v6"/></svg></div>
+          <span class="service-tag">Renovation</span>
+          <h3>Bathroom Renovations</h3>
+          <p>Vanities, shelving, and trim built to hold up to moisture and years of daily use.</p>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div>
+          <div class="service-icon"><svg viewBox="0 0 24 24"><path d="M12 2C7 2 4 6 4 10c0 5 5 8 8 12 3-4 8-7 8-12 0-4-3-8-8-8z"/><path d="M12 7v6l4 2"/></svg></div>
+          <span class="service-tag">Heritage</span>
+          <h3>Restorations</h3>
+          <p>Period-accurate repair and refinishing for antique furniture and original woodwork.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<svg class="joint-divider" viewBox="0 0 1200 18" preserveAspectRatio="none"><path d="M0 9 L1140 9 L1150 0 L1160 18 L1170 9 L1200 9"/></svg>
+
+<section class="reviews-section reveal" id="reviews">
+  <div class="reviews-center">
+    <div class="stars">★★★★★</div>
+    <h2>Trusted by homeowners across the city</h2>
+    <p>Real jobs, real reviews — a sample of what it's like to work with us.</p>
+  </div>
+  <div class="review-field">
+    <div class="bubble b1"><div class="stars-sm">★★★★★</div><p>"They rebuilt our kitchen cabinets in a week and the joinery is honestly beautiful. Wish we'd called sooner."</p><div class="who">— Marissa T.</div></div>
+    <div class="bubble b2"><div class="stars-sm">★★★★★</div><p>"Quoted within the hour like they said, and the drywall finish was flawless — you can't even see the seams."</p><div class="who">— Daniel K.</div></div>
+    <div class="bubble b3"><div class="stars-sm">★★★★★</div><p>"Repaired my grandmother's dresser and it looks better than new. So much care in the work."</p><div class="who">— Priya S.</div></div>
+    <div class="bubble b4"><div class="stars-sm">★★★★★</div><p>"Full bathroom reno, on time and on budget. Clean job site every single day."</p><div class="who">— Andre M.</div></div>
+    <div class="bubble b5"><div class="stars-sm">★★★★★</div><p>"Custom built-ins for our bedroom that fit the space perfectly. Genuinely impressive craftsmanship."</p><div class="who">— Laura B.</div></div>
+    <div class="bubble b6"><div class="stars-sm">★★★★★</div><p>"Assembled and mounted everything from IKEA to a full custom dining table. Fast, tidy, professional."</p><div class="who">— Home &amp; Co.</div></div>
+  </div>
+</section>
+
+<svg class="joint-divider" viewBox="0 0 1200 18" preserveAspectRatio="none"><path d="M0 9 L40 9 L50 0 L60 18 L70 9 L1200 9"/></svg>
+
+<section class="quote-section reveal" id="quote">
+  <div class="quote-grid">
+    <div class="quote-copy">
+      <span class="section-tag">02 — Get Started</span>
+      <h2>A free quote, back in under an hour.</h2>
+      <p>Tell us about the job below. We'll follow up by phone or email with a clear, honest estimate — no site visit required to get started.</p>
+      <div class="quote-list">
+        <div class="quote-list-item"><span class="num">→</span><div><strong>Tell us the job</strong><span>Service, rough scope, and your timeline.</span></div></div>
+        <div class="quote-list-item"><span class="num">→</span><div><strong>We call or email you</strong><span>Usually within the hour, during business hours.</span></div></div>
+        <div class="quote-list-item"><span class="num">→</span><div><strong>We schedule the work</strong><span>Clear pricing before a single tool comes out.</span></div></div>
+      </div>
+      <a class="btn-secondary btn-call" style="margin-top:36px; display:inline-flex; align-items:center;" href="tel:+12045587807">
+        <svg viewBox="0 0 24 24" width="15" height="15" style="stroke:currentColor;fill:none;stroke-width:2;vertical-align:-2px;margin-right:8px;"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>Prefer to talk? Call 204-558-7807
+      </a>
+    </div>
+
+    <form class="quote-form" id="quoteForm" onsubmit="handleQuoteSubmit(event)">
+      <span class="form-tag mono">Request a free quote</span>
+      <!-- FormSubmit.co config: delivers this form straight to framefinish.co@gmail.com -->
+      <input type="hidden" name="_subject" value="New quote request — Frame &amp; Finish website">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_template" value="table">
+      <div class="row-2">
+        <div class="field">
+          <label for="name">Full name</label>
+          <input id="name" name="Name" type="text" placeholder="Jordan Reyes" required>
+        </div>
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input id="phone" name="Phone" type="tel" placeholder="(204) 555-0182" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="Email" type="email" placeholder="you@email.com" required>
+      </div>
+      <div class="field">
+        <label for="service">Service needed</label>
+        <select id="service" name="Service" required>
+          <option value="" disabled selected>Select a service</option>
+          <option>Drywall Installation</option>
+          <option>Furniture Assembly</option>
+          <option>Custom Furniture Build</option>
+          <option>Furniture Repair</option>
+          <option>Kitchen Renovation</option>
+          <option>Bedroom Renovation</option>
+          <option>Bathroom Renovation</option>
+          <option>Restoration</option>
+          <option>Something else</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="details">Project details</label>
+        <textarea id="details" name="Details" placeholder="Tell us a bit about the space and what you're looking to get done."></textarea>
+      </div>
+      <button class="submit-btn" type="submit">Send &amp; get my quote →</button>
+      <p class="form-note">We reply within 60 minutes, Mon–Sat, 8am–6pm — or call 204-558-7807</p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img src="logo.png" alt="Frame and Finish logo">
+      <span>Fine Carpentry — Built by hand.</span>
+    </div>
+    <div class="footer-links">
+      <a href="tel:+12045587807">204-558-7807</a>
+      <a href="mailto:framefinish.co@gmail.com">framefinish.co@gmail.com</a>
+      <a href="#quote">Get a quote</a>
+    </div>
+  </div>
+  <p class="footer-copy">© 2026 FRAME &amp; FINISH FINE CARPENTRY — ALL RIGHTS RESERVED</p>
+</footer>
+
+<script>
+  // scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, {threshold:0.12});
+  revealEls.forEach(el=>io.observe(el));
+
+  function handleQuoteSubmit(e){
+    e.preventDefault();
+    const form = e.target;
+    const btn = form.querySelector('.submit-btn');
+    const original = btn.textContent;
+    btn.textContent = 'Sending…';
+    btn.disabled = true;
+
+    fetch('https://formsubmit.co/ajax/framefinish.co@gmail.com', {
+      method: 'POST',
+      headers: { 'Accept': 'application/json' },
+      body: new FormData(form)
+    })
+    .then(res => {
+      if(!res.ok) throw new Error('Network response was not ok');
+      btn.textContent = 'Request sent ✓';
+      btn.style.opacity = '0.85';
+      setTimeout(()=>{ btn.textContent = original; btn.style.opacity = '1'; btn.disabled = false; form.reset(); }, 3200);
+    })
+    .catch(() => {
+      btn.textContent = 'Couldn\'t send — call 204-558-7807';
+      btn.disabled = false;
+      setTimeout(()=>{ btn.textContent = original; }, 4000);
+    });
+  }
+</script>
+
+</body>
+</html>
